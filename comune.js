@@ -75,7 +75,7 @@
     btn.onclick = function () {
       var d = document.getElementById('appDlg');
       if (!d) { d = document.createElement('dialog'); d.id = 'appDlg'; document.body.appendChild(d); d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-chiudi]')) d.close(); }); }
-      var voci = [['../', 'Gestionale', 'Cassa, turni, forni, eventi, avvisi'], ['../bar/', 'Bar', 'Cassa del bar, chiusura serata'], ['../forni/', 'Forni', 'Carico, cottura, prenotazioni'], ['../pubblico/', 'Bacheca pubblica', 'Quello che vede chi visita la sede']];
+      var voci = [['../', 'Gestionale', 'Cassa, turni, forni, eventi, avvisi'], ['../bar/', 'Bar', 'Cassa del bar, chiusura serata'], ['../forni/', 'Forni', 'Carico, cottura, prenotazioni'], ['../pubblico/', 'Bacheca pubblica', 'Quello che vede chi visita la sede'], ['../mappa-ex-convento/nuova/', 'Mappa 3D', 'Le stanze del convento da esplorare']];
       d.innerHTML = '<div class="dlg-h"><h2>Le app dell\u2019Ex Convento</h2><button class="dlg-x" data-chiudi aria-label="Chiudi">×</button></div><div class="dlg-b"><div class="applinks">' +
         voci.map(function (v) { return '<a class="applink" href="' + v[0] + '"><b>' + v[1] + '</b><span>' + v[2] + '</span></a>'; }).join('') + '</div></div>';
       d.showModal();
