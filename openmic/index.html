@@ -27,6 +27,8 @@ button{cursor:pointer;touch-action:manipulation}
 .w{max-width:560px;margin:0 auto;padding:0 16px}
 h1{margin:0;background:var(--rosa);border-bottom:14px solid var(--giallo);padding-top:env(safe-area-inset-top)}
 h1 img{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+h1 .t{display:block;max-width:560px;margin:0 auto;padding:34px 16px 28px;text-align:center;color:var(--carta);font:700 clamp(40px,13vw,68px)/.95 var(--tit);text-wrap:balance;overflow-wrap:anywhere}
+h1 .t b{display:block;margin-top:16px;font-size:clamp(21px,6vw,28px);line-height:1.15;color:var(--ink);background:var(--giallo);border-radius:14px;padding:10px 12px}
 .intro{text-align:center;margin:16px 0 4px}
 .salti{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 26px}
 .salti a{background:var(--carta);color:var(--ink);text-decoration:none;text-align:center;border-radius:14px;padding:12px 8px;font:700 18px/1.2 var(--tit)}
@@ -69,10 +71,10 @@ footer a{color:var(--ink);font-weight:700}
 </head>
 <body>
 <header>
-  <h1><img src="testata.jpg" width="1200" height="1297" alt="Open Mic Jam Session, lunedì 28 dicembre, ore 20:00"></h1>
+  <h1 id="testata" data-locandina="2026-12-28"><img src="testata.jpg" width="1200" height="1297" alt="Open Mic Jam Session, lunedì 28 dicembre, ore 20:00"></h1>
   <div class="w">
     <p class="intro">Antico Convento dei Cappuccini, Grottaglie</p>
-    <nav class="salti"><a href="#openmic">Open mic<small>20:00–22:00, a slot</small></a><a href="#jam">Jam session<small>dalle 22:00, libera</small></a></nav>
+    <nav class="salti" id="salti"><a href="#openmic">Open mic<small id="orOm">20:00–22:00, a slot</small></a><a href="#jam">Jam session<small id="orJam">dalle 22:00, libera</small></a></nav>
   </div>
 </header>
 <main class="w">
@@ -156,6 +158,20 @@ footer a{color:var(--ink);font-weight:700}
     a.append(testo);
     if (riprova) { var b = el('button', 'Riprova'); b.type = 'button'; b.onclick = function () { avviso('Carico gli orari…'); carica(); }; a.append(b); }
   }
+  /* Titolo, data e orari arrivano dal gestionale (Impostazioni, Open mic e jam). La locandina disegnata si vede solo per la sua data. */
+  function intesta() {
+    if (!stato || !stato.inizio) return;
+    var h = $('testata'), firma = [stato.titolo, stato.data, stato.inizio, stato.attiva].join('|');
+    if (h.dataset.locandina !== stato.data && h.dataset.fatta !== firma) {
+      h.dataset.fatta = firma; h.textContent = '';
+      var t = el('span', stato.titolo, 't');
+      if (stato.attiva) t.append(el('b', new Intl.DateTimeFormat('it-IT', {weekday: 'long', day: 'numeric', month: 'long'}).format(new Date(stato.data + 'T12:00:00')) + ', ore ' + stato.inizio));
+      h.append(t);
+    }
+    document.title = stato.titolo + ' · Ex Convento';
+    $('orOm').textContent = stato.inizio + '–' + stato.fine + ', a slot'; $('orJam').textContent = 'dalle ' + stato.fine + ', libera';
+    $('jam').hidden = !stato.conJam; $('salti').hidden = !stato.conJam || !stato.attiva; $('openmic').hidden = !stato.attiva; if (!stato.attiva) $('jam').hidden = true;
+  }
   function bottoni() {
     var si = stato && !stato.chiuso && !occupato;
     $('omVai').disabled = !si; $('jVai').disabled = !si;
@@ -176,6 +192,7 @@ footer a{color:var(--ink);font-weight:700}
       g.append(b); if (fuoco === s.ora && !b.disabled) b.focus({preventScroll: true});
     });
     if (stato) {
+      intesta();
       $('min').textContent = stato.minuti;
       mie('mieOm', stato.slot.filter(function (s) { return s.preso && s.preso.id; }).map(function (s) { return {id: s.preso.id, testo: 'Sei sul palco alle ' + s.ora + ' · ' + s.preso.strumento}; }), 'om');
       mie('mieJam', stato.jam.filter(function (j) { return j.id; }).map(function (j) { return {id: j.id, testo: j.nome + ' · ' + j.suona}; }), 'jam');
@@ -198,7 +215,7 @@ footer a{color:var(--ink);font-weight:700}
   function carica() {
     var n = ++giro;
     return chiama('openmicStato').then(function (j) {
-      if (n !== giro) return; stato = j; avviso(j.chiuso ? 'La serata è passata: grazie a chi ha suonato!' : ''); disegna();
+      if (n !== giro) return; stato = j; avviso(j.attiva === false ? 'Per ora non c’è una serata in programma: torna a trovarci!' : j.chiuso ? 'La serata è passata: grazie a chi ha suonato!' : ''); disegna();
     }, function (e) {
       if (n !== giro || stato) return;
       if (e.server && /richiede la chiave|sconosciuta/i.test(e.message)) avviso('Le prenotazioni aprono tra poco: torna a trovarci!');
