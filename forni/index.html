@@ -410,8 +410,14 @@ var CICLI_D = [
 ['BIANCO',3,'Argilla rossa','5,40>300 2,30>550 2,10>800 1,40>980 0,10>980'],
 ['BIANCO',4,'Grès smalto 1250°C (13 ore 10)','4,00>400 3,15>600 4,20>1150 1,30>1250 0,05>1250'],
 ['BIANCO',5,'Grès smalto 1240°C (13 ore 20)','4,00>400 3,15>600 4,20>1150 1,30>1240 0,15>1241'],
-['BIANCO',10,'Terraglia bianca','2,00>220 2,00>440 2,40>660 1,50>860 1,50>1020 1,30>1040 0,30>1040']
+['BIANCO',6,'Terraglia tenera / bianca','2,00>220 2,00>440 2,40>660 1,50>860 1,50>1020 1,00>1051 0,15>1051']
 ];
+/* I cicli arrivano dal foglio CICLI FORNI a ogni sincronizzazione; la lista qui sopra serve solo finché il tablet non si è mai collegato */
+function cicliDati() {
+  var st = window.EXC && EXC.stato() || {}, c = st.forni && st.forni.cicli, l = c && c.ok && c.values && c.values.cicli;
+  if (!l || !l.length) return CICLI_D;
+  return l.map(function (x) { return [x[0], x[1], /^[\s-]*$/.test(x[2] || '') ? 'Ciclo senza nome nel foglio' : x[2], x[3], x[4]]; });
+}
 var CICLI_COSA = [
 ['Grès, smaltatura 1200–1280°C', [['0–100°C','Asciugatura e stallo per l’acqua fisica'],['150–600°C','Eliminazione di gas e sostanze organiche: decomposizione lenta di carbonati e acqua chimica'],['600–900°C','Rampa veloce e sicura, oltre l’inversione del quarzo'],['900–1200°C','Aumento verso la sinterizzazione'],['1200–1280°C','Vetrificazione: velocità ridotta e stallo per portare la porosità a 0,05%']]],
 ['Smalto piombico', [['0–100°C','Evaporazione dell’acqua dello smalto: toglie l’acqua residua e previene distacchi e puntinature iniziali'],['100–300°C','Eliminazione di acqua chimica e leganti dello smalto'],['300–600°C','Decarbonatazione: smaltimento dei gas rimasti dal biscotto per evitare bolle nello smalto. Ventilare il forno'],['600–900°C','Rampa veloce per arrivare in fretta alla zona di fusione'],['900–930°C','Maturazione finale: velocità ridotta e stallo prolungato per una fusione uniforme e brillante, senza bolle']]],
@@ -442,7 +448,7 @@ function cicliLista() {
   Object.keys(CICLI_F).forEach(function (f) {
     if (CICLI_S.f && CICLI_S.f !== f) return;
     var F = CICLI_F[f], rows = '', k = 0;
-    CICLI_D.forEach(function (c) {
+    cicliDati().forEach(function (c) {
       if (c[0] !== f) return;
       var inf = cicliInfo(c);
       if (q && cicliNorm(c[2] + ' ' + F.n + ' ciclo ' + c[1] + ' ' + inf.max + ' ' + inf.max + 'c').indexOf(q) < 0) return;

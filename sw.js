@@ -1,5 +1,5 @@
 /* Ex Convento · tiene in memoria le app Bar e Forni per aprirle anche senza rete */
-var V = 'excv-26';  /* cambiare numero a ogni aggiornamento delle app */
+var V = 'excv-27';  /* cambiare numero a ogni aggiornamento delle app */
 var FILES = ['./', 'index.html', 'comune.js', 'comune.css', 'totore.js', 'logo.png', 'icon-192.png', 'icon.png', 'apple-touch-icon.png',
   'bar/', 'bar/index.html', 'bar/manifest.json', 'forni/', 'forni/index.html', 'forni/manifest.json',
   'pubblico/', 'pubblico/index.html', 'pubblico/manifest.json'];
@@ -12,6 +12,8 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var r = e.request, u = new URL(r.url);
   if (r.method !== 'GET') return;
+  /* la mappa 3D sta sullo stesso indirizzo ma si gestisce da sola: qui si salverebbero decine di MB e file vecchi mescolati ai nuovi */
+  if (u.origin === location.origin && u.pathname.indexOf('/mappa-ex-convento/') === 0) return;
   if (u.origin === location.origin) {
     /* prima la rete (così ogni aggiornamento si vede subito); se la rete manca o è lenta (oltre 4 secondi), la copia salvata */
     e.respondWith(caches.open(V).then(function (c) {
